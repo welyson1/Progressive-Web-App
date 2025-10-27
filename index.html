@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport essencial para PWA e responsividade -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Exemplo Completo</title>
+    
+    <!-- Meta tag para a cor do tema (barra de status do navegador) -->
+    <meta name="theme-color" content="#0d6efd">
+    
+    <!-- Ícone simples usando data URI (um emoji) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+    
+    <!-- Carrega o Tailwind CSS para um design moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 
+      Link para o Manifest.
+      O manifest está embutido como um data URI (JSON codificado em Base64)
+      para manter tudo em um único arquivo.
+    -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUFdBIEV4ZW1wbyBDb21wbGV0byIsInNob3J0X25hbWUiOiJQWUEgRXhlbXBsbyIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZmVmZWZlIiwidGhlbWVfY29sb3IiOiIjMGQ2ZWZkIiwiZGVzY3JpcHRpb24iOiJVbSBleGVtcGxvIGRlIFBXQSBjb20gcHVzaCwgYWxlcnRhcyBlIGNvbXBhcnRpbGhhbWVudG8uIiwiaWNvbnMiOlt7InNyYyI6Imh0dHBzOi8vcGxhY2Vob2xkLmNvLzE5MngxOTIvMGQ2ZWZkL3doaXRlP3RleHQ9UFdBIiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsic3JjIjoiaHR0cHM6Ly9wbGFjZWhvbGQuY28vNTEyeDUxMi8wZDZlZmQvd2hpdGU/dGV4dD1BX0EiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dfQ==">
+    
+    <!-- Estilos customizados para o modal de alerta -->
+    <style>
+        /* CSS para o modal de alerta. Usamos 'display: none' e 'display: flex' para mostrar/esconder */
+        #customAlert {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5); /* Fundo escuro semi-transparente */
+            align-items: center;
+            justify-content: center;
+        }
+        /* Classe para mostrar o modal */
+        #customAlert.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-900">
+
+    <div class="container mx-auto max-w-lg p-6 min-h-screen flex items-center justify-center">
+        <div class="bg-white w-full p-8 rounded-2xl shadow-xl">
+            
+            <h1 class="text-3xl font-bold text-center text-blue-700 mb-3">PWA Exemplo</h1>
+            <p class="text-center text-gray-600 mb-8">Teste os recursos de PWA abaixo.</p>
+
+            <div class="space-y-4">
+                <!-- Botão para pedir permissão de notificação -->
+                <button id="btnPerm" class="w-full bg-blue-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                    1. Pedir Permissão de Notificação
+                </button>
+                
+                <!-- Botão para enviar uma notificação local (para testar) -->
+                <button id="btnPush" class="w-full bg-green-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-green-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                    2. Enviar Notificação (Teste Local)
+                </button>
+                
+                <!-- Botão para mostrar um alerta customizado (evitando o window.alert()) -->
+                <button id="btnAlert" class="w-full bg-yellow-500 text-gray-900 font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-yellow-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-opacity-50">
+                    3. Mostrar Alerta Customizado
+                </button>
+                
+                <!-- Botão para usar a API de Compartilhamento Web -->
+                <button id="btnShare" class="w-full bg-indigo-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+                    4. Compartilhar (Web Share API)
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Estrutura do Modal de Alerta Customizado -->
+    <div id="customAlert" class="modal-overlay">
+        <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-sm text-center">
+            <h3 id="alertTitle" class="text-xl font-bold mb-4">Alerta</h3>
+            <p id="alertMessage" class="text-gray-700 mb-6">Esta é uma mensagem de alerta personalizada.</p>
+            <button id="closeAlert" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- CÓDIGO DO SERVICE WORKER (como uma string) ---
+        // Este código será transformado em um arquivo "virtual" usando Blob
+        const swCode = `
+            const CACHE_NAME = 'pwa-exemplo-cache-v1';
+            // Lista de arquivos para cachear. Em um app real, isso incluiria CSS, JS, imagens.
+            // Para este exemplo, só cacheamos a raiz ('/') para permitir o uso offline.
+            const assetsToCache = [
+                '/',
+                'https://placehold.co/192x192/0d6efd/white?text=PWA',
+                'https://placehold.co/512x512/0d6efd/white?text=PWA'
+            ];
+
+            // Evento 'install': Ocorre quando o SW é instalado
+            self.addEventListener('install', event => {
+                console.log('[SW] Instalando...');
+                event.waitUntil(
+                    caches.open(CACHE_NAME)
+                        .then(cache => {
+                            console.log('[SW] Cacheando assets iniciais');
+                            return cache.addAll(assetsToCache);
+                        })
+                        .catch(err => console.error('[SW] Falha ao cachear assets', err))
+                );
+                // Força o novo SW a se tornar ativo imediatamente
+                self.skipWaiting();
+            });
+
+            // Evento 'activate': Ocorre quando o SW é ativado (após a instalação)
+            // É um bom lugar para limpar caches antigos.
+            self.addEventListener('activate', event => {
+                console.log('[SW] Ativando...');
+                event.waitUntil(
+                    caches.keys().then(cacheNames => {
+                        return Promise.all(
+                            cacheNames.map(cacheName => {
+                                if (cacheName !== CACHE_NAME) {
+                                    console.log('[SW] Deletando cache antigo:', cacheName);
+                                    return caches.delete(cacheName);
+                                }
+                            })
+                        );
+                    })
+                );
+                // Torna-se o controlador da página imediatamente
+                return self.clients.claim();
+            });
+
+            // Evento 'fetch': Intercepta todas as requisições de rede
+            // Estratégia: Cache-First. Tenta pegar do cache, se falhar, busca na rede.
+            self.addEventListener('fetch', event => {
+                event.respondWith(
+                    caches.match(event.request)
+                        .then(response => {
+                            // Se encontrar no cache, retorna
+                            if (response) {
+                                return response;
+                            }
+                            // Se não, busca na rede
+                            return fetch(event.request);
+                        })
+                );
+            });
+
+            // Evento 'push': Ocorre quando uma notificação push é recebida do servidor
+            // Este é o verdadeiro "Push Notification"
+            self.addEventListener('push', event => {
+                console.log('[SW] Notificação Push Recebida!');
+                
+                let data = { title: 'Nova Notificação!', body: 'Algo novo aconteceu.' };
+                try {
+                    // Tenta parsear os dados enviados com o push (geralmente JSON)
+                    data = event.data.json();
+                } catch (e) {
+                    console.log('[SW] Push event sem dados JSON, usando padrão.');
+                }
+
+                const options = {
+                    body: data.body || 'Clique para ver a novidade.',
+                    icon: 'https://placehold.co/192x192/0d6efd/white?text=PWA',
+                    badge: 'https://placehold.co/192x192/0d6efd/white?text=PWA', // Ícone para Android
+                    vibrate: [100, 50, 100], // Vibração
+                    data: {
+                        url: data.url || '/' // Dados extras (ex: para onde ir ao clicar)
+                    }
+                };
+
+                event.waitUntil(
+                    self.registration.showNotification(data.title, options)
+                );
+            });
+
+            // Evento 'notificationclick': Ocorre quando o usuário clica na notificação
+            self.addEventListener('notificationclick', event => {
+                console.log('[SW] Notificação clicada');
+                event.notification.close(); // Fecha a notificação
+
+                // Abre a URL definida nos dados da notificação ou a página principal
+                event.waitUntil(
+                    clients.openWindow(event.notification.data.url || '/')
+                );
+            });
+        `;
+        
+        // --- CÓDIGO DA APLICAÇÃO PRINCIPAL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Registro do Service Worker ---
+            // Criamos um Blob com o código do SW e o registramos
+            if ('serviceWorker' in navigator) {
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    
+                    navigator.serviceWorker.register(swUrl)
+                        .then(registration => {
+                            console.log('Service Worker registrado com sucesso:', registration);
+                        })
+                        .catch(err => {
+                            console.error('Falha ao registrar Service Worker:', err);
+                        });
+                } catch (e) {
+                    console.error('Erro ao criar Blob do Service Worker:', e);
+                }
+            }
+
+            // --- Seletores dos Elementos ---
+            const btnPerm = document.getElementById('btnPerm');
+            const btnPush = document.getElementById('btnPush');
+            const btnAlert = document.getElementById('btnAlert');
+            const btnShare = document.getElementById('btnShare');
+            const customAlert = document.getElementById('customAlert');
+            const closeAlert = document.getElementById('closeAlert');
+            const alertTitle = document.getElementById('alertTitle');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            // --- Função para Mostrar Alerta Customizado ---
+            function showCustomAlert(title, message) {
+                alertTitle.textContent = title;
+                alertMessage.textContent = message;
+                customAlert.classList.add('show');
+            }
+
+            // --- Event Listeners dos Botões ---
+
+            // 1. Pedir Permissão
+            btnPerm.addEventListener('click', () => {
+                if (!('Notification' in window)) {
+                    showCustomAlert('Erro', 'Este navegador não suporta notificações.');
+                    return;
+                }
+
+                Notification.requestPermission()
+                    .then(permission => {
+                        if (permission === 'granted') {
+                            showCustomAlert('Sucesso!', 'Permissão para notificações concedida.');
+                            btnPerm.disabled = true;
+                            btnPush.disabled = false; // Habilita o botão de teste
+                        } else if (permission === 'denied') {
+                            showCustomAlert('Negado', 'Permissão para notificações foi negada.');
+                        } else {
+                            showCustomAlert('Aviso', 'O pedido de permissão foi ignorado.');
+                        }
+                    });
+            });
+
+            // 2. Enviar Notificação de Teste (Local)
+            // Isso simula o *resultado* de um push, mas é acionado localmente.
+            // O verdadeiro push (evento 'push' no SW) só pode ser acionado por um servidor.
+            btnPush.addEventListener('click', async () => {
+                if (!('serviceWorker' in navigator)) {
+                    showCustomAlert('Erro', 'Service Worker não disponível.');
+                    return;
+                }
+
+                try {
+                    const registration = await navigator.serviceWorker.ready;
+                    // Mostra uma notificação diretamente do SW
+                    registration.showNotification('Notificação de Teste', {
+                        body: 'Esta é uma notificação local acionada pelo botão!',
+                        icon: 'https://placehold.co/192x192/0d6efd/white?text=PWA',
+                        vibrate: [200, 100, 200]
+                    });
+                } catch (err) {
+                    showCustomAlert('Erro', 'Não foi possível mostrar a notificação: ' + err.message);
+                }
+            });
+
+            // 3. Mostrar Alerta Customizado
+            btnAlert.addEventListener('click', () => {
+                showCustomAlert('Alerta!', 'Este é um modal de alerta personalizado que não bloqueia a UI como o `window.alert()`.');
+            });
+            
+            // Fechar Alerta
+            closeAlert.addEventListener('click', () => {
+                customAlert.classList.remove('show');
+            });
+            
+            // 4. Compartilhar (Web Share API)
+            btnShare.addEventListener('click', async () => {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'PWA Exemplo Fantástico',
+                            text: 'Confira este exemplo de PWA com vários recursos!',
+                            url: window.location.href // Compartilha a URL atual
+                        });
+                        console.log('Conteúdo compartilhado com sucesso!');
+                    } catch (err) {
+                        console.error('Erro ao compartilhar:', err);
+                        // Não mostramos alerta aqui, pois o usuário pode ter cancelado (o que também gera erro)
+                    }
+                } else {
+                    showCustomAlert('Não suportado', 'A API de Compartilhamento Web não é suportada neste navegador.');
+                }
+            });
+
+            // Habilitar botões se a permissão já foi dada
+            if (Notification.permission === 'granted') {
+                btnPerm.disabled = true;
+                btnPush.disabled = false;
+            }
+
+        });
+    </script>
+</body>
+</html>
