@@ -72,6 +72,28 @@
                 <button id="btnShare" class="w-full bg-indigo-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
                     4. Compartilhar (Web Share API)
                 </button>
+                
+                <!-- Botão para Instalar o PWA (A2HS) -->
+                <button id="btnInstall" class="w-full bg-purple-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-purple-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50 hidden">
+                    5. Instalar Aplicativo
+                </button>
+                
+                <!-- Novos recursos nativos -->
+                <button id="btnVibrate" class="w-full bg-teal-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-teal-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50">
+                    6. Vibrar Dispositivo
+                </button>
+                <button id="btnBattery" class="w-full bg-orange-500 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-orange-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-opacity-50">
+                    7. Status da Bateria
+                </button>
+                <button id="btnNetwork" class="w-full bg-cyan-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-cyan-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-opacity-50">
+                    8. Status da Rede
+                </button>
+                <button id="btnGeo" class="w-full bg-lime-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-lime-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-lime-500 focus:ring-opacity-50">
+                    9. Obter Localização
+                </button>
+                <button id="btnClipboard" class="w-full bg-pink-600 text-white font-semibold py-3 px-5 rounded-lg shadow-md hover:bg-pink-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-opacity-50">
+                    10. Copiar Texto
+                </button>
             </div>
 
         </div>
@@ -220,17 +242,34 @@
             const btnPush = document.getElementById('btnPush');
             const btnAlert = document.getElementById('btnAlert');
             const btnShare = document.getElementById('btnShare');
-            const customAlert = document.getElementById('customAlert');
-            const closeAlert = document.getElementById('closeAlert');
-            const alertTitle = document.getElementById('alertTitle');
-            const alertMessage = document.getElementById('alertMessage');
+            const btnInstall = document.getElementById('btnInstall'); // Novo seletor
             
+            // Seletores para novos botões nativos
+            const btnVibrate = document.getElementById('btnVibrate');
+            const btnBattery = document.getElementById('btnBattery');
+            const btnNetwork = document.getElementById('btnNetwork');
+            const btnGeo = document.getElementById('btnGeo');
+            const btnClipboard = document.getElementById('btnClipboard');
+
+            const customAlert = document.getElementById('customAlert');
             // --- Função para Mostrar Alerta Customizado ---
             function showCustomAlert(title, message) {
                 alertTitle.textContent = title;
                 alertMessage.textContent = message;
                 customAlert.classList.add('show');
             }
+
+            // --- Evento 'beforeinstallprompt' ---
+            // Dispara quando o navegador detecta que o PWA pode ser instalado
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // Previne o mini-infobar padrão do Chrome
+                e.preventDefault();
+                // Guarda o evento para que possa ser disparado mais tarde
+                deferredPrompt = e;
+                // Mostra o nosso botão de instalação customizado
+                console.log('`beforeinstallprompt` disparado. Mostrando botão de instalação.');
+                btnInstall.classList.remove('hidden');
+            });
 
             // --- Event Listeners dos Botões ---
 
@@ -305,6 +344,134 @@
                     showCustomAlert('Não suportado', 'A API de Compartilhamento Web não é suportada neste navegador.');
                 }
             });
+
+            // 5. Instalar Aplicativo (A2HS)
+            btnInstall.addEventListener('click', async () => {
+                if (!deferredPrompt) {
+                    showCustomAlert('Aviso', 'O prompt de instalação não está disponível no momento.');
+                    return;
+                }
+
+                // Esconde o botão, pois o prompt só pode ser usado uma vez
+                btnInstall.classList.add('hidden');
+                
+                // Mostra o prompt de instalação
+                deferredPrompt.prompt();
+                
+                // Espera pela escolha do usuário
+                try {
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`Resultado da instalação: ${outcome}`);
+
+                    if (outcome === 'accepted') {
+                        showCustomAlert('Sucesso!', 'O aplicativo está sendo instalado.');
+                    } else {
+                        showCustomAlert('Cancelado', 'A instalação do aplicativo foi cancelada.');
+                    }
+                } catch (err) {
+                    console.error('Erro ao processar a escolha de instalação:', err);
+                }
+                
+                // Limpa o evento, pois ele já foi usado
+                deferredPrompt = null;
+            });
+
+            // 6. Vibrar Dispositivo
+            btnVibrate.addEventListener('click', () => {
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(200); // Vibra por 200ms
+                    showCustomAlert('Vibração', 'Dispositivo vibrou por 200ms!');
+                } else {
+                    showCustomAlert('Não suportado', 'A API de Vibração não é suportada neste navegador.');
+                }
+            });
+
+            // 7. Status da Bateria
+            btnBattery.addEventListener('click', async () => {
+                if ('getBattery' in navigator) {
+                    try {
+                        const battery = await navigator.getBattery();
+                        const level = (battery.level * 100).toFixed(0);
+                        const charging = battery.charging ? 'Sim' : 'Não';
+                        showCustomAlert('Status da Bateria', `Nível: ${level}%\nCarregando: ${charging}`);
+                    } catch (err) {
+                        showCustomAlert('Erro', 'Não foi possível obter o status da bateria.');
+                    }
+                } else {
+                    showCustomAlert('Não suportado', 'A API de Status da Bateria não é suportada neste navegador.');
+                }
+            });
+
+            // 8. Status da Rede
+            btnNetwork.addEventListener('click', () => {
+                const online = navigator.onLine ? 'Online' : 'Offline';
+                let type = 'N/A';
+                if (navigator.connection && navigator.connection.effectiveType) {
+                    type = navigator.connection.effectiveType.toUpperCase();
+                }
+                showCustomAlert('Status da Rede', `Status: ${online}\nTipo Efetivo: ${type}`);
+            });
+
+            // 9. Obter Localização
+            btnGeo.addEventListener('click', () => {
+                if ('geolocation' in navigator) {
+                    showCustomAlert('Localização', 'Solicitando permissão de localização...');
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            // Sucesso
+                            const lat = position.coords.latitude.toFixed(4);
+                            const lon = position.coords.longitude.toFixed(4);
+                            showCustomAlert('Localização Obtida', `Latitude: ${lat}\nLongitude: ${lon}`);
+                        },
+                        (error) => {
+                            // Erro
+                            let msg = 'Erro desconhecido ao obter localização.';
+                            if (error.code === 1) msg = 'Permissão de localização negada.';
+                            if (error.code === 2) msg = 'Localização não disponível.';
+                            if (error.code === 3) msg = 'Tempo limite esgotado.';
+                            showCustomAlert('Erro de Localização', msg);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000, // 10 segundos
+                            maximumAge: 0
+                        }
+                    );
+                } else {
+                    showCustomAlert('Não suportado', 'A API de Geolocalização não é suportada neste navegador.');
+                }
+            });
+
+            // 10. Copiar Texto
+            btnClipboard.addEventListener('click', async () => {
+                if ('clipboard' in navigator) {
+                    try {
+                        const textToCopy = 'Texto copiado com sucesso do PWA!';
+                        await navigator.clipboard.writeText(textToCopy);
+                        showCustomAlert('Área de Transferência', 'Texto copiado com sucesso!\n\n"' + textToCopy + '"');
+                    } catch (err) {
+                        showCustomAlert('Erro', 'Falha ao copiar texto. A permissão pode ter sido negada.');
+                    }
+                } else {
+                    showCustomAlert('Não suportado', 'A API da Área de Transferência não é suportada neste navegador.');
+                }
+            });
+
+            // --- Evento 'appinstalled' ---
+            // Dispara quando o PWA é efetivamente instalado
+            window.addEventListener('appinstalled', (e) => {
+                console.log('PWA foi instalado com sucesso!');
+                // Esconde o botão de instalação se ele ainda estiver visível por algum motivo
+                btnInstall.classList.add('hidden');
+                // Limpa o deferredPrompt
+                deferredPrompt = null;
+                // Informa o usuário (opcional)
+                // Usamos um pequeno timeout para garantir que não sobreponha o 'accepted'
+                setTimeout(() => {
+                    showCustomAlert('Instalado!', 'O aplicativo foi instalado com sucesso e está pronto para usar.');
+                }, 1000);
+            });
+
 
             // Habilitar botões se a permissão já foi dada
             if (Notification.permission === 'granted') {
